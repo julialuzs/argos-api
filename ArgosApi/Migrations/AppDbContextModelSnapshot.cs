@@ -36,6 +36,10 @@ namespace ArgosApi.Migrations
                         .HasColumnType("character varying(250)")
                         .HasColumnName("descricao");
 
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("excluido_em");
+
                     b.Property<Guid>("Guid")
                         .HasColumnType("uuid")
                         .HasColumnName("guid");

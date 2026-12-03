@@ -17,7 +17,9 @@ namespace ArgosApi.Features.Projetos
         {
             return await context.Projetos
                 .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Guid == guid && p.Usuarios.Any(u => u.Id == currentUser.Id), cancellationToken);
+                .FirstOrDefaultAsync(
+                    p => p.Guid == guid && p.ExcluidoEm == null && p.Usuarios.Any(u => u.Id == currentUser.Id),
+                    cancellationToken);
         }
 
         /// <summary>
@@ -26,6 +28,7 @@ namespace ArgosApi.Features.Projetos
         public async Task<List<Projeto>> ListarProjetosPorUsuario(long idUsuario, CancellationToken cancellationToken)
         {
             return await context.Projetos.AsNoTracking().Where((projeto) =>
+                projeto.ExcluidoEm == null &&
                 projeto.Usuarios
                     .Select(u => u.Id)
                     .Contains(idUsuario)).ToListAsync(cancellationToken);
@@ -37,6 +40,7 @@ namespace ArgosApi.Features.Projetos
         public async Task<List<Projeto>> ListarProjetosPorUsuarioLogado(CancellationToken cancellationToken)
         {
             return await context.Projetos.AsNoTracking().Where((projeto) =>
+                projeto.ExcluidoEm == null &&
                 projeto.Usuarios
                     .Select(u => u.Id)
                     .Contains(currentUser.Id)).ToListAsync(cancellationToken);
@@ -75,7 +79,9 @@ namespace ArgosApi.Features.Projetos
         {
             var entity = await context.Projetos
                 .Include(p => p.Usuarios)
-                .FirstOrDefaultAsync(p => p.Guid == guid && p.Usuarios.Any(u => u.Id == currentUser.Id), cancellationToken);
+                .FirstOrDefaultAsync(
+                    p => p.Guid == guid && p.ExcluidoEm == null && p.Usuarios.Any(u => u.Id == currentUser.Id),
+                    cancellationToken);
             if (entity == null)
             {
                 return null;
@@ -113,6 +119,25 @@ namespace ArgosApi.Features.Projetos
             await context.SaveChangesAsync(cancellationToken);
 
             return entityProjeto;
+        }
+
+        /// <summary>
+        /// Marca o projeto como excluído. A linha e os relatórios permanecem.
+        /// </summary>
+        public async Task<bool> ExcluirProjeto(Guid guid, CancellationToken cancellationToken)
+        {
+            var entity = await context.Projetos
+                .FirstOrDefaultAsync(
+                    p => p.Guid == guid && p.ExcluidoEm == null && p.Usuarios.Any(u => u.Id == currentUser.Id),
+                    cancellationToken);
+            if (entity == null)
+            {
+                return false;
+            }
+
+            entity.ExcluidoEm = DateTime.UtcNow;
+            await context.SaveChangesAsync(cancellationToken);
+            return true;
         }
 
         private static string? NormalizarDescricao(string? descricao)

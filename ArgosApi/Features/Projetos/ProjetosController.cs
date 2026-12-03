@@ -126,14 +126,22 @@ namespace ArgosApi.Features.Projetos
         }
 
         /// <summary>
-        /// Remove o projeto pelo Guid informado
+        /// Remove o projeto da listagem. Os relatórios já gerados permanecem.
         /// </summary>
         /// <param name="guid">Identificador público do projeto</param>
+        /// <param name="cancellationToken"></param>
         [HttpDelete("{guid:guid}")]
         [Authorize]
-        public ActionResult<string> Delete(Guid guid)
+        public async Task<ActionResult> Delete(
+            [FromRoute] Guid guid, CancellationToken cancellationToken = default)
         {
-            return "";
+            var excluido = await projetosService.ExcluirProjeto(guid, cancellationToken);
+            if (!excluido)
+            {
+                return NotFound();
+            }
+
+            return Ok();
         }
     }
 }

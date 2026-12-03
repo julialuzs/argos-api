@@ -24,6 +24,12 @@ namespace ArgosApi.Domain.Entities
         public Guid Guid { get; set; }
 
         /// <summary>
+        /// Quando preenchido, o projeto saiu da listagem e os relatórios permanecem.
+        /// </summary>
+        [JsonIgnore]
+        public DateTime? ExcluidoEm { get; set; }
+
+        /// <summary>
         /// Data/hora da última execução do avaliador
         /// </summary>
         public DateTime? UltimaExecucao { get; set; }
